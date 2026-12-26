@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Screenshot one buffer of the running Emacs (macOS GUI only).
+#
+#   emacs-capture-buffer BUFFER OUT.png
+#
+# Shows BUFFER in a temporary frame without taking focus, captures only that
+# window, then deletes the frame. The terminal needs Screen Recording access.
+set -euo pipefail
+
+[ $# -eq 2 ] || { echo "usage: ${0##*/} BUFFER OUT.png" >&2; exit 2; }
+buffer=${1//\\/\\\\}
+buffer=${buffer//\"/\\\"}
+out=$2
+frame="emacs-capture-$$"
+tmp=$(mktemp -d)
+
+elisp() { emacsclient -w 10 -e "$1"; }
+
+# Window numbers of the process $1, as screencapture -l expects them.
+windows() { swift "$tmp/windows.swift" "$1" | sort; }
+
+cat >"$tmp/windows.swift" <<'SWIFT'
+import CoreGraphics
+let pid = Int(CommandLine.arguments[1])!
+let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]]
+for w in list where (w[kCGWindowOwnerPID as String] as? Int) == pid
+    && (w[kCGWindowLayer as String] as? Int) == 0 {
+  print(w[kCGWindowNumber as String] as! Int)
+}
+SWIFT
+
+cleanup() {
+  elisp "(dolist (f (frame-list)) (when (equal (frame-parameter f 'name) \"$frame\") (delete-frame f)))" >/dev/null || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+pid=$(elisp '(emacs-pid)')
+windows "$pid" >"$tmp/before"
+elisp "(let ((buf (or (get-buffer \"$buffer\") (error \"No such buffer\"))))
+  (set-window-buffer
+   (frame-root-window
+    (make-frame '((name . \"$frame\") (no-focus-on-map . t) (width . 100) (height . 50))))
+   buf)
+  ;; The echo area may show unrelated messages.
+  (message nil)
+  (redisplay t)
+  t)" >/dev/null
+windows "$pid" >"$tmp/after"
+
+new=$(comm -13 "$tmp/before" "$tmp/after")
+[ "$(grep -c . <<<"$new")" = 1 ] || { echo "could not identify the capture window" >&2; exit 1; }
+screencapture -x -o -l "$new" "$out"

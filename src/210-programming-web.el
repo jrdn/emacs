@@ -1,0 +1,9 @@
+;;; -*- lexical-binding: t -*-
+(defun jrdn--json-setup ()
+  (setq js-indent-level 2))
+
+(use-package json-mode
+  :mode "\\.json\\'"
+  :config
+  (add-hook 'json-mode #'jrdn--json-setup)
+  (add-hook 'json-ts-mode #'jrdn--json-setup))

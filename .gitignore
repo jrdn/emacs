@@ -1,0 +1,3 @@
+*.elc
+private*.el
+.DS_Store

@@ -1,0 +1,48 @@
+version: "3"
+
+tasks:
+  default:
+    cmds:
+      - task: config
+      - task: config:windows
+      - task: systemd
+
+  config:
+    platforms: [darwin, linux]
+    cmds:
+      - ./install.sh
+
+  config:windows:
+    platforms: [windows]
+    vars:
+      EMACS_CONFIG_PATH: '{{ printf "%s/emacs.el" .TASKFILE_DIR | toSlash }}'
+      EARLY_INIT_PATH: '{{ printf "%s/early-init.el" .TASKFILE_DIR | toSlash }}'
+    cmds:
+      - pwsh -c "new-item -force -type directory ~/AppData/Roaming/.emacs.d"
+      - echo '(load-file "{{ .EMACS_CONFIG_PATH }}")' > ~/AppData/Roaming/.emacs.d/init.el
+      - echo '(load-file "{{ .EARLY_INIT_PATH }}")' > ~/AppData/Roaming/.emacs.d/early-init.el
+
+  systemd:
+    platforms: [linux]
+    env:
+      EMACS_BIN:
+        sh: command -v emacs
+    cmds:
+      - |
+        mkdir -p ~/.config/systemd/user/
+        if [ ! -e ~/.config/systemd/user/emacs.service ]; then
+        cat << EOF > ~/.config/systemd/user/emacs.service
+        [Unit]
+        Description=Emacs daemon
+
+        [Service]
+        Type=simple
+        ExecStart=${EMACS_BIN} --fg-daemon
+
+        [Install]
+        WantedBy=default.target
+        EOF
+        fi
+
+      - systemctl --user enable emacs.service
+      - systemctl --user start emacs.service
