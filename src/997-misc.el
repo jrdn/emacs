@@ -23,37 +23,6 @@
 ;;;
 ;;; MISC
 ;;;
-(defun jrdn--comment-box (msg i)
-  (let* ((commentChar (string-to-char comment-start))
-         (width (+ 2 (length msg) (* 2 i)))
-         (side (make-string i commentChar))
-         (line (make-string width commentChar)))
-
-    (insert (concat line "\n"))
-    (insert (concat side " " msg " " side "\n"))
-    (insert (concat line "\n"))))
-
-(defun comment-box (msg)
-  (interactive "sMessage: ")
-  (jrdn--comment-box msg 3))
-
-(defun comment-box-2 (msg)
-  (interactive "sMessage: ")
-  (jrdn--comment-box msg 2))
-
-(defun comment-box-3 (msg)
-  (interactive "sMessage: ")
-  (jrdn--comment-box msg 3))
-
-(defun comment-box-4 (msg)
-  (interactive "sMessage: ")
-  (jrdn--comment-box msg 4))
-
-(defun comment-box-5 (msg)
-  (interactive "sMessage: ")
-  (jrdn--comment-box msg 5))
-
-
 ;;;
 ;;; SPACE-TREE
 ;;;
@@ -157,11 +126,12 @@ Each element is an alist parsed from `mise task -l -J'."
      (list "-c" jar "-b" jar)))
   :config
   ;; Evaluated when elfeed loads, i.e. after private.el has set the vars.
-  (setq elfeed-feeds
-        `((,(format "newsblur+https://%s@newsblur.com"
-                    jrdn-newsblur-user)
-           :password ,jrdn-newsblur-password)))
-  (elfeed-protocol-enable))
+  (when jrdn-newsblur-user
+    (setq elfeed-feeds
+          `((,(format "newsblur+https://%s@newsblur.com"
+                      jrdn-newsblur-user)
+             :password ,jrdn-newsblur-password)))
+    (elfeed-protocol-enable)))
 
 (defun jrdn-elfeed-show-eww ()
   "Open the current elfeed entry's link in eww."

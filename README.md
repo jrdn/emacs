@@ -23,7 +23,22 @@ Neither of these is required.
 
       (setq jrdn-notes-directory (expand-file-name "~/somewhere/"))
 
-- `~/.config/private.el`: loaded after everything else.
+- `~/.emacs.d/private.el`, then `~/.config/private.el`: loaded after
+  everything else.
+
+Some features need settings, which can go in `~/.config/private.el`:
+
+    ;; NewsBlur feeds in elfeed; skipped when no user is set.
+    (setq jrdn-newsblur-user "me"
+          jrdn-newsblur-password "secret")
+
+    ;; Mail: one lieer repo per Gmail account under this directory.
+    (setq jrdn-mail-root "~/mail")
+    ;; Send-as aliases, as (ADDRESS . ACCOUNT).
+    (setq jrdn-mail-extra-from-addresses
+          '(("me@example.org" . "me@gmail.com")))
+    (setq notmuch-saved-searches
+          '((:name "inbox" :query "tag:inbox" :key "i")))
 
 ## External tools
 

@@ -5,5 +5,5 @@
 (use-package json-mode
   :mode "\\.json\\'"
   :config
-  (add-hook 'json-mode #'jrdn--json-setup)
-  (add-hook 'json-ts-mode #'jrdn--json-setup))
+  (add-hook 'json-mode-hook #'jrdn--json-setup)
+  (add-hook 'json-ts-mode-hook #'jrdn--json-setup))

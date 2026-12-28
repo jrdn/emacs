@@ -8,8 +8,7 @@
    org-startup-with-inline-images t
    org-hide-emphasis-markers t
    org-src-fontify-natively t
-   org-babel-min-lines-for-block-output 0
-   org-confirm-babel-evaluate nil)
+   org-babel-min-lines-for-block-output 0)
 
   (org-babel-do-load-languages
    'org-babel-load-languages '((shell . t)))

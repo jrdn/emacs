@@ -72,7 +72,8 @@
                    "Kubie namespace: ")))
     (terminal-command
      (format "kubie exec %s %s zsh -li"
-             (shell-quote-argument context))
+             (shell-quote-argument context)
+             (shell-quote-argument namespace))
      (format "kubie %s/%s" context namespace)))
 
 

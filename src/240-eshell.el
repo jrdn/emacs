@@ -7,7 +7,12 @@
         "/bin/zsh"
         "/bin/bash"))
 
-(setq shell-file-name (-first #'f-file? jg--shell-preference))
+(setq shell-file-name
+      (or (-first #'f-file? jg--shell-preference)
+          ;; None of those exist on Windows.
+          (executable-find "pwsh")
+          (executable-find "powershell")
+          shell-file-name))
 
 ;;;;;;;;;;;;;;
 ;;; ESHELL ;;;

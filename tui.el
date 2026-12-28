@@ -21,7 +21,6 @@
      "030-dired"
      "030-search"
      "200-programming"
-     "200-projectile"
      "201-lsp"
      "203-treesitter"
      "210-programming-docker"
@@ -88,6 +87,14 @@
   (setq consult-narrow-key "<"
         consult-preview-key nil)
   (consult-customize consult-theme :preview-key '(:debounce 0.3 any)))
+
+(use-package embark
+  :bind (("C-." . embark-act)
+         ("C-M-." . embark-act)
+         ("C-;" . embark-dwim)))
+
+(use-package embark-consult
+  :after (embark consult))
 
 
 ;;;
